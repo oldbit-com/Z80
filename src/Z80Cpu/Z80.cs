@@ -48,6 +48,12 @@ public partial class Z80
     public event BeforeFetchEvent? BeforeFetch;
 
     /// <summary>
+    /// Event raised after a maskable interrupt (INT) has been accepted and the CPU
+    /// has jumped to the interrupt service routine. Not raised when the interrupt is ignored.
+    /// </summary>
+    public event Action? InterruptAccepted;
+
+    /// <summary>
     /// Gets the Registers of the Z80 CPU.
     /// </summary>
     public RegisterSet Registers { get; private set; } = new();
@@ -232,6 +238,8 @@ public partial class Z80
 
         Clock.AddTicks(7);
         IncrementR();
+
+        InterruptAccepted?.Invoke();
     }
 
     /// <summary>

@@ -112,4 +112,41 @@ public class InterruptTests
 
         z80.Clock.FrameTicks.ShouldBe(11);
     }
+
+    [Fact]
+    public void TestMaskableInterrupt_WhenAccepted_ShouldRaiseInterruptAccepted()
+    {
+        var z80 = new Z80Builder()
+            .StartAddress(0x1234)
+            .SetSP(0x04)
+            .Iff1(true)
+            .Im(InterruptMode.Mode1)
+            .Code("block 0x10")
+            .Build();
+
+        Word? pc = null;
+        z80.InterruptAccepted += () => pc = z80.Registers.PC;
+
+        z80.TriggerInt(0);
+
+        pc.ShouldBe((Word)0x38);
+    }
+
+    [Fact]
+    public void TestMaskableInterrupt_WhenIgnored_ShouldNotRaiseInterruptAccepted()
+    {
+        var z80 = new Z80Builder()
+            .StartAddress(0x1234)
+            .SetSP(0x04)
+            .Iff1(false)
+            .Code("block 0x10")
+            .Build();
+
+        var raised = false;
+        z80.InterruptAccepted += () => raised = true;
+
+        z80.TriggerInt(0);
+
+        raised.ShouldBeFalse();
+    }
 }
